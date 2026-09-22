@@ -1,0 +1,219 @@
+:root {
+  --paper: #efeae1;
+  --ink: #17140f;
+  --muted: #877c6d;
+  --accent: #a8442a;
+  --rule: rgba(23, 20, 15, 0.18);
+  --glow: rgba(168, 68, 42, 0.07);
+  --gutter: clamp(1.25rem, 6vw, 7rem);
+  --indent: clamp(0.4rem, 4.5vw, 4.2rem);
+  /* The long line binds, so it sets the size for both. 5.0 is the measured ink
+     width of "Mohammed." in ems (4.88) plus a hair, so the name fills the measure. */
+  --display: calc((100vw - 2 * var(--gutter) - var(--indent)) / 5);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #141210;
+    --ink: #ece5d9;
+    --muted: #8a8073;
+    --accent: #d2734f;
+    --rule: rgba(236, 229, 217, 0.2);
+    --glow: rgba(210, 115, 79, 0.14);
+  }
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Fraunces Variable', Georgia, serif;
+  font-variation-settings: 'opsz' 14, 'SOFT' 20, 'WONK' 0;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+/* The warm pool of light that drifts toward the cursor. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: -20vmax;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    52vmax 52vmax at calc(50% + var(--px, 0px)) calc(42% + var(--py, 0px)),
+    var(--glow),
+    transparent 68%
+  );
+  transition: background-position 1.2s ease-out;
+}
+
+/* Paper tooth. Cheap, and it kills the flat-screen feeling. */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0.4;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.36'/%3E%3C/svg%3E");
+}
+
+@media (prefers-color-scheme: dark) {
+  body::after { mix-blend-mode: screen; opacity: 0.22; }
+}
+
+.stage {
+  position: relative;
+  z-index: 1;
+  min-height: 100svh;
+  padding: var(--gutter);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 2rem;
+}
+
+/* ---- masthead rule + kicker ---- */
+
+.kicker {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: clamp(0.6rem, 1.1vw, 0.72rem);
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--muted);
+  display: flex;
+  align-items: baseline;
+  gap: 1.1rem;
+}
+
+.kicker .tick { color: var(--rule); transform: translateY(-0.05em); }
+
+.kicker .dot {
+  display: inline-block;
+  width: 0.42em;
+  height: 0.42em;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: translateY(-0.1em);
+}
+
+.rule {
+  height: 1px;
+  background: var(--rule);
+  transform-origin: left;
+  margin-top: 1.4rem;
+}
+
+/* ---- the name ---- */
+
+.name {
+  align-self: center;
+  margin: 0;
+  font-weight: 400;
+  line-height: 0.86;
+  letter-spacing: -0.035em;
+}
+
+.line {
+  display: block;
+  /* The mask has to clip for the reveal, so it reaches past the baseline and is
+     pulled back up — otherwise it shears the tails off the y and j. Measured in
+     --display, not em: the font-size lives on the inner span, so em here is 16px. */
+  overflow: hidden;
+  padding-top: calc(var(--display) * 0.08);
+  padding-bottom: calc(var(--display) * 0.22);
+  margin-bottom: calc(var(--display) * -0.16);
+}
+
+.line > span {
+  display: block;
+  font-size: var(--display);
+  will-change: transform;
+}
+
+.line--first > span {
+  font-variation-settings: 'opsz' 144, 'wght' 300, 'SOFT' 0, 'WONK' 1;
+}
+
+/* Second line carries the weight, and sits a touch off-axis.
+   The indent is the whole point — a centred block would read as a template. */
+.line--second {
+  margin-left: var(--indent);
+}
+
+.line--second > span {
+  font-variation-settings: 'opsz' 144, 'wght' 620, 'SOFT' 90, 'WONK' 1;
+}
+
+.line--second em {
+  font-style: normal;
+  color: var(--accent);
+}
+
+/* ---- footer meta ---- */
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem 2rem;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: clamp(0.66rem, 1.2vw, 0.78rem);
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+
+.meta p { margin: 0; max-width: 32ch; line-height: 1.7; }
+
+.meta .stamp { letter-spacing: 0.2em; text-transform: uppercase; line-height: 1.7; }
+
+/* ---- entrance ---- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .rule {
+    animation: draw 1.1s cubic-bezier(0.65, 0, 0.35, 1) 0.1s both;
+  }
+
+  .kicker,
+  .meta > * {
+    animation: rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .kicker { animation-delay: 0.15s; }
+  .meta > *:nth-child(1) { animation-delay: 1.15s; }
+  .meta > *:nth-child(2) { animation-delay: 1.25s; }
+
+  .line > span {
+    animation: set 1.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .line--first > span { animation-delay: 0.32s; }
+  .line--second > span { animation-delay: 0.46s; }
+}
+
+@keyframes draw {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(0.9em); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Type settling into place: drops in, then the letterspacing tightens
+   the way metal type closes up when you lock a forme. */
+@keyframes set {
+  from { transform: translateY(185%); letter-spacing: 0.06em; }
+  to { transform: translateY(0); letter-spacing: -0.035em; }
+}

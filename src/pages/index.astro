@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro';
+const year = new Date().getFullYear();
+---
+
+<Base
+  title="Bayajit Mohammed"
+  description="The personal site of Bayajit Mohammed, a software developer working across web and mobile."
+>
+  <main class="stage">
+    <header>
+      <div class="kicker">
+        <span class="dot" aria-hidden="true"></span>
+        <span>bayajitmohammed.com</span>
+        <span class="tick" aria-hidden="true">/</span>
+        <span>Est. {year}</span>
+      </div>
+      <div class="rule" aria-hidden="true"></div>
+    </header>
+
+    <h1 class="name">
+      <span class="line line--first"><span>Bayajit</span></span>
+      <span class="line line--second"><span>Mohammed<em>.</em></span></span>
+    </h1>
+
+    <footer class="meta">
+      <p>You are here.</p>
+      <span class="stamp">&copy; {year}</span>
+    </footer>
+  </main>
+
+  <script>
+    // Pointer parallax on the light pool. Tiny, lazy, and opt-out aware.
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const fine = matchMedia('(pointer: fine)');
+
+    if (!reduced.matches && fine.matches) {
+      let tx = 0, ty = 0, x = 0, y = 0, frame = 0;
+
+      addEventListener('pointermove', (e) => {
+        tx = (e.clientX / innerWidth - 0.5) * 140;
+        ty = (e.clientY / innerHeight - 0.5) * 110;
+        if (!frame) frame = requestAnimationFrame(tick);
+      }, { passive: true });
+
+      function tick() {
+        x += (tx - x) * 0.06;
+        y += (ty - y) * 0.06;
+        document.body.style.setProperty('--px', `${x.toFixed(2)}px`);
+        document.body.style.setProperty('--py', `${y.toFixed(2)}px`);
+        frame = Math.abs(tx - x) + Math.abs(ty - y) > 0.4 ? requestAnimationFrame(tick) : 0;
+      }
+    }
+  </script>
+</Base>
