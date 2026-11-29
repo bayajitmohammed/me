@@ -12,10 +12,6 @@ const year = new Date().getFullYear();
   <div class="page">
     <header class="site-header">
       <a class="wordmark" href="/" aria-label="Bayajit Mohammed, home">Bayajit Mohammed</a>
-      <nav aria-label="Main navigation">
-        <a href="#projects">Projects</a>
-        <a href="#contact">Contact</a>
-      </nav>
     </header>
 
     <main id="main">
@@ -26,34 +22,82 @@ const year = new Date().getFullYear();
 
       <section class="apps" id="projects" aria-labelledby="projects-title">
         <h2 class="section-title" id="projects-title">Selected projects</h2>
-        <ul class="app-list">
-          {featuredApps.map((app) => (
-            <li>
-              <article class="app">
+        <div class="project-browser">
+          <div class="project-tabs" role="tablist" aria-label="Selected projects" hidden>
+            {featuredApps.map((app, index) => (
+              <button type="button" role="tab" id={`project-tab-${index}`} aria-controls={`project-panel-${index}`} aria-selected={index === 0 ? 'true' : 'false'} tabindex={index === 0 ? 0 : -1}>{app.name}</button>
+            ))}
+          </div>
+          <div class="project-panels">
+          {featuredApps.map((app, index) => (
+              <article class="app" id={`project-panel-${index}`}>
                 <img class="app-icon" src={app.icon} alt="" width="64" height="64" loading="lazy" />
                 <div class="app-copy">
                   <h3>{app.name}</h3>
                   <p>{app.description}</p>
-                  <a class="app-link" href={app.url} aria-label={`View ${app.name} on Google Play`}>Google Play</a>
+                  <a class="app-link" href={app.url} aria-label={`View ${app.name}: ${app.linkLabel}`}>{app.linkLabel}</a>
                 </div>
               </article>
-            </li>
           ))}
-        </ul>
+          </div>
+        </div>
       </section>
 
       <section class="contact" id="contact" aria-labelledby="contact-title">
-        <div>
-          <h2 class="section-title" id="contact-title">Say hello</h2>
-          <p>Have a question or just want to say hi?</p>
-        </div>
+        <h2 class="section-title" id="contact-title">Say hello</h2>
+        <div class="contact-links">
         <a class="email" href="mailto:me@bayajitmohammed.com">me@bayajitmohammed.com</a>
+        <a href="https://github.com/bayajitmohammed">GitHub</a>
+        </div>
       </section>
     </main>
 
     <footer class="site-footer">
       <span>&copy; {year} Bayajit Mohammed</span>
-      <a href="https://github.com/bayajitmohammed">GitHub</a>
     </footer>
   </div>
 </Base>
+
+<script>
+  const browser = document.querySelector<HTMLElement>('.project-browser');
+  if (browser) {
+    const tablist = browser.querySelector<HTMLElement>('.project-tabs')!;
+    const tabs = Array.from(tablist.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const panels = Array.from(browser.querySelectorAll<HTMLElement>('.app'));
+    const wide = matchMedia('(min-width: 800px)');
+    const orient = () => tablist.setAttribute('aria-orientation', wide.matches ? 'vertical' : 'horizontal');
+
+    function select(index: number) {
+      tabs.forEach((tab, i) => {
+        tab.setAttribute('aria-selected', String(i === index));
+        tab.tabIndex = i === index ? 0 : -1;
+        panels[i].hidden = i !== index;
+      });
+    }
+
+    tabs.forEach((tab, index) => {
+      panels[index].setAttribute('role', 'tabpanel');
+      panels[index].setAttribute('aria-labelledby', tab.id);
+      panels[index].tabIndex = 0;
+      tab.addEventListener('click', () => select(index));
+      tab.addEventListener('keydown', (event) => {
+        const next = wide.matches ? 'ArrowDown' : 'ArrowRight';
+        const previous = wide.matches ? 'ArrowUp' : 'ArrowLeft';
+        let target = index;
+        if (event.key === next) target = (index + 1) % tabs.length;
+        else if (event.key === previous) target = (index - 1 + tabs.length) % tabs.length;
+        else if (event.key === 'Home') target = 0;
+        else if (event.key === 'End') target = tabs.length - 1;
+        else return;
+        event.preventDefault();
+        select(target);
+        tabs[target].focus();
+      });
+    });
+    select(0);
+    orient();
+    wide.addEventListener('change', orient);
+    tablist.hidden = false;
+    browser.classList.add('is-ready');
+  }
+</script>
