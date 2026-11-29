@@ -2,6 +2,11 @@
 
 Personal site.
 
+One page with an introduction, three featured apps, and a contact section.
+To replace an app, edit `src/data/apps.ts` and add its icon to `public/apps/`.
+The list is typed to keep exactly three entries; no layout changes are needed.
+Contact details live in `src/pages/index.astro`, and styles in `src/styles/global.css`.
+
 ```bash
 npm install
 npm run dev
