@@ -5,8 +5,8 @@ const year = new Date().getFullYear();
 ---
 
 <Base
-  title="Bayajit Mohammed — Developer"
-  description="I'm Bayajit. I enjoy solving problems and making things work. Explore my selected projects and get in touch."
+  title="Bayajit Mohammed — Software Developer & App Creator"
+  description="Bayajit Mohammed is a software developer and creator of Orbit QR, Time Garden, and Roamglyph. Explore his Android apps and get in touch."
 >
   <a class="skip-link" href="#main">Skip to content</a>
   <div class="page">
@@ -17,7 +17,7 @@ const year = new Date().getFullYear();
     <main id="main">
       <section class="intro" aria-labelledby="intro-title">
         <h1 id="intro-title"><span class="greeting">Hi, I'm Bayajit.</span>I build cool stuff.</h1>
-        <p class="intro-copy">I enjoy solving problems and making things work. What I build, and how I build it, depends on the idea.</p>
+        <p class="intro-copy">I'm Bayajit Mohammed, a software developer and app creator. I enjoy solving problems and making things work. My Android apps include Orbit QR, Time Garden, and Roamglyph.</p>
       </section>
 
       <section class="apps" id="projects" aria-labelledby="projects-title">
@@ -35,7 +35,7 @@ const year = new Date().getFullYear();
                 <div class="app-copy">
                   <h3>{app.name}</h3>
                   <p>{app.description}</p>
-                  <a class="app-link" href={app.url} aria-label={`View ${app.name}: ${app.linkLabel}`}>{app.linkLabel}</a>
+                  <a class="app-link" href={app.url} data-analytics-event="project_click" data-analytics-label={app.name} aria-label={`View ${app.name}: ${app.linkLabel}`}>{app.linkLabel}</a>
                 </div>
               </article>
           ))}
@@ -46,8 +46,8 @@ const year = new Date().getFullYear();
       <section class="contact" id="contact" aria-labelledby="contact-title">
         <h2 class="section-title" id="contact-title">Say hello</h2>
         <div class="contact-links">
-        <a class="email" href="mailto:me@bayajitmohammed.com">me@bayajitmohammed.com</a>
-        <a href="https://github.com/bayajitmohammed">GitHub</a>
+        <a class="email" href="mailto:me@bayajitmohammed.com" data-analytics-event="contact_click" data-analytics-label="email">me@bayajitmohammed.com</a>
+        <a href="https://github.com/bayajitmohammed" data-analytics-event="contact_click" data-analytics-label="github">GitHub</a>
         </div>
       </section>
     </main>

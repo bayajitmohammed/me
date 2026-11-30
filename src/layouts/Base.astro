@@ -1,5 +1,7 @@
 ---
 import '../styles/global.css';
+import Analytics from '../components/Analytics.astro';
+import { featuredApps } from '../data/apps';
 
 interface Props {
   title: string;
@@ -9,22 +11,44 @@ const { title, description } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const og = new URL('/og.png', Astro.site).href;
 
-const person = {
+const home = Astro.site!.href;
+const structuredData = {
   '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: 'Bayajit Mohammed',
-  alternateName: 'bayajitmohammed',
-  url: canonical,
-  jobTitle: 'Software Developer',
-  knowsAbout: [
-    'Web development',
-    'Mobile development',
-    'JavaScript',
-    'TypeScript',
-    'React',
-    'Vue',
-    'Angular',
-    'Ionic',
+  '@graph': [
+    {
+      '@type': 'Person',
+      '@id': `${home}#person`,
+      name: 'Bayajit Mohammed',
+      url: home,
+      jobTitle: 'Software Developer',
+      sameAs: ['https://github.com/bayajitmohammed'],
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${home}#website`,
+      url: home,
+      name: 'Bayajit Mohammed',
+      inLanguage: 'en',
+      publisher: { '@id': `${home}#person` },
+    },
+    {
+      '@type': 'ProfilePage',
+      '@id': `${canonical}#webpage`,
+      url: canonical,
+      name: title,
+      description,
+      isPartOf: { '@id': `${home}#website` },
+      mainEntity: { '@id': `${home}#person` },
+      mentions: featuredApps.map((app) => ({
+        '@type': 'MobileApplication',
+        name: app.name,
+        description: app.description,
+        url: app.url,
+        image: new URL(app.icon, Astro.site).href,
+        operatingSystem: 'Android',
+        author: { '@id': `${home}#person` },
+      })),
+    },
   ],
 };
 ---
@@ -46,16 +70,19 @@ const person = {
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={og} />
+    <meta property="og:image:alt" content="Bayajit Mohammed — software developer" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={og} />
+    <meta name="twitter:image:alt" content="Bayajit Mohammed — software developer" />
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <script type="application/ld+json" set:html={JSON.stringify(person)} />
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')} />
   </head>
   <body>
     <slot />
+    <Analytics />
   </body>
 </html>

@@ -1,0 +1,103 @@
+---
+const measurementId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID?.trim();
+if (measurementId && !/^G-[A-Z0-9]+$/.test(measurementId)) {
+  throw new Error('PUBLIC_GA_MEASUREMENT_ID must be a GA4 Measurement ID starting with G-.');
+}
+---
+
+{import.meta.env.PROD && measurementId && (
+  <aside class="analytics-settings page" data-analytics-id={measurementId} aria-label="Analytics preferences" hidden>
+    <button type="button" data-analytics-settings aria-expanded="false" aria-controls="analytics-choice">Analytics preferences</button>
+    <div id="analytics-choice" hidden>
+      <p>This site uses optional Google Analytics cookies to understand visits, traffic sources, and project and contact link clicks. No analytics is loaded until you allow it. Your choice is saved on this browser and you can change it here anytime. <a href="https://policies.google.com/privacy">Google’s privacy policy</a>.</p>
+      <div class="analytics-actions">
+        <button type="button" data-analytics-choice="granted">Allow analytics</button>
+        <button type="button" data-analytics-choice="denied">Decline analytics</button>
+      </div>
+    </div>
+  </aside>
+)}
+
+<script>
+  const settings = document.querySelector<HTMLElement>('[data-analytics-id]');
+  // Keep localhost previews out of the live property's reports.
+  if (settings && location.hostname === 'bayajitmohammed.com') {
+    const id = settings.dataset.analyticsId!;
+    const key = 'analytics-consent';
+    const toggle = settings.querySelector<HTMLButtonElement>('[data-analytics-settings]')!;
+    const choice = settings.querySelector<HTMLElement>('#analytics-choice')!;
+    const gaWindow = window as typeof window & {
+      dataLayer?: unknown[];
+      gtag?: (...args: unknown[]) => void;
+    };
+    let consent: string | null = null;
+    let started = false;
+    try { consent = localStorage.getItem(key); } catch { /* Session-only choice if storage is unavailable. */ }
+
+    function showChoice(show: boolean) {
+      choice.hidden = !show;
+      toggle.setAttribute('aria-expanded', String(show));
+    }
+
+    function startAnalytics() {
+      if (started) return;
+      started = true;
+      gaWindow.dataLayer = gaWindow.dataLayer || [];
+      gaWindow.gtag = function () { gaWindow.dataLayer!.push(arguments); };
+      gaWindow.gtag('consent', 'default', {
+        analytics_storage: 'granted',
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+      });
+      gaWindow.gtag('js', new Date());
+      gaWindow.gtag('config', id, {
+        allow_google_signals: false,
+        allow_ad_personalization_signals: false,
+      });
+      const script = document.createElement('script');
+      script.async = true;
+      script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
+      document.head.append(script);
+    }
+
+    settings.hidden = false;
+    showChoice(consent !== 'granted' && consent !== 'denied');
+    if (consent === 'granted') startAnalytics();
+    toggle.addEventListener('click', () => showChoice(choice.hidden));
+
+    settings.querySelectorAll<HTMLButtonElement>('[data-analytics-choice]').forEach((button) => {
+      button.addEventListener('click', () => {
+        consent = button.dataset.analyticsChoice!;
+        try { localStorage.setItem(key, consent); } catch { /* Keep the choice in memory. */ }
+        if (consent === 'granted') startAnalytics();
+        // Reload to unload Google's tag immediately when consent is withdrawn.
+        else if (started) {
+          (window as unknown as Record<string, unknown>)[`ga-disable-${id}`] = true;
+          location.reload();
+        }
+        showChoice(false);
+        toggle.focus();
+      });
+    });
+
+    document.addEventListener('click', (event) => {
+      if (consent !== 'granted' || !(event.target instanceof Element)) return;
+      const link = event.target.closest<HTMLAnchorElement>('a[data-analytics-event]');
+      if (!link) return;
+      gaWindow.gtag?.('event', link.dataset.analyticsEvent, {
+        link_label: link.dataset.analyticsLabel,
+        transport_type: 'beacon',
+      });
+    });
+  }
+</script>
+
+<style>
+  .analytics-settings { padding-block: 0 1.5rem; color: var(--muted); font-size: 0.875rem; }
+  button { color: inherit; background: var(--paper); border: 1px solid var(--rule); border-radius: 4px; padding: 0.5rem 0.75rem; font: inherit; cursor: pointer; }
+  button:hover { color: var(--accent); border-color: var(--accent); }
+  [data-analytics-settings] { border: 0; padding: 0; text-decoration: underline; text-underline-offset: 0.25em; }
+  #analytics-choice { max-width: 65ch; }
+  .analytics-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+</style>
