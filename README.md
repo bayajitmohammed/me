@@ -26,7 +26,8 @@ Pushing to `main` deploys the site through GitHub Actions and GitHub Pages.
 
 Analytics is optional and disabled until a Measurement ID is provided at build time.
 The integration loads only on `bayajitmohammed.com`, after the visitor allows
-analytics. A footer control lets visitors change their choice. Local development
+analytics. A compact bottom-left card asks first-time visitors for consent without
+blocking the page. A footer control lets visitors reopen it and change their choice. Local development
 and localhost previews do not send visits to Google.
 
 1. Open [Google Analytics](https://analytics.google.com/) and sign in. Click

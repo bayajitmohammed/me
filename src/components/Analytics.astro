@@ -8,20 +8,21 @@ if (measurementId && !/^G-[A-Z0-9]+$/.test(measurementId)) {
 {import.meta.env.PROD && measurementId && (
   <aside class="analytics-settings page" data-analytics-id={measurementId} aria-label="Analytics preferences" hidden>
     <button type="button" data-analytics-settings aria-expanded="false" aria-controls="analytics-choice">Analytics preferences</button>
-    <div id="analytics-choice" hidden>
-      <p>This site uses optional Google Analytics cookies to understand visits, traffic sources, and project and contact link clicks. No analytics is loaded until you allow it. Your choice is saved on this browser and you can change it here anytime. <a href="https://policies.google.com/privacy">Google’s privacy policy</a>.</p>
+    <div id="analytics-choice" role="region" aria-labelledby="analytics-title" aria-describedby="analytics-description" hidden>
+      <h2 id="analytics-title">Optional analytics cookies</h2>
+      <p id="analytics-description">May I use Google Analytics cookies to understand visits and link clicks? It’s optional, and you can change your choice anytime.</p>
       <div class="analytics-actions">
         <button type="button" data-analytics-choice="granted">Allow analytics</button>
         <button type="button" data-analytics-choice="denied">Decline analytics</button>
       </div>
+      <a class="analytics-privacy" href="https://policies.google.com/privacy">Google’s privacy policy</a>
     </div>
   </aside>
 )}
 
 <script>
   const settings = document.querySelector<HTMLElement>('[data-analytics-id]');
-  // Keep localhost previews out of the live property's reports.
-  if (settings && location.hostname === 'bayajitmohammed.com') {
+  if (settings) {
     const id = settings.dataset.analyticsId!;
     const key = 'analytics-consent';
     const toggle = settings.querySelector<HTMLButtonElement>('[data-analytics-settings]')!;
@@ -40,7 +41,8 @@ if (measurementId && !/^G-[A-Z0-9]+$/.test(measurementId)) {
     }
 
     function startAnalytics() {
-      if (started) return;
+      // Show the consent UI in previews without recording local test visits.
+      if (started || location.hostname !== 'bayajitmohammed.com') return;
       started = true;
       gaWindow.dataLayer = gaWindow.dataLayer || [];
       gaWindow.gtag = function () { gaWindow.dataLayer!.push(arguments); };
@@ -77,12 +79,13 @@ if (measurementId && !/^G-[A-Z0-9]+$/.test(measurementId)) {
           location.reload();
         }
         showChoice(false);
-        toggle.focus();
+        // Keep keyboard focus visible without scrolling readers to the footer.
+        toggle.focus({ preventScroll: true });
       });
     });
 
     document.addEventListener('click', (event) => {
-      if (consent !== 'granted' || !(event.target instanceof Element)) return;
+      if (!started || consent !== 'granted' || !(event.target instanceof Element)) return;
       const link = event.target.closest<HTMLAnchorElement>('a[data-analytics-event]');
       if (!link) return;
       gaWindow.gtag?.('event', link.dataset.analyticsEvent, {
@@ -95,9 +98,30 @@ if (measurementId && !/^G-[A-Z0-9]+$/.test(measurementId)) {
 
 <style>
   .analytics-settings { padding-block: 0 1.5rem; color: var(--muted); font-size: 0.875rem; }
-  button { color: inherit; background: var(--paper); border: 1px solid var(--rule); border-radius: 4px; padding: 0.5rem 0.75rem; font: inherit; cursor: pointer; }
+  button { color: inherit; background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; min-height: 44px; padding: 0.6rem 0.85rem; font: inherit; cursor: pointer; }
   button:hover { color: var(--accent); border-color: var(--accent); }
   [data-analytics-settings] { border: 0; padding: 0; text-decoration: underline; text-underline-offset: 0.25em; }
-  #analytics-choice { max-width: 65ch; }
-  .analytics-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  #analytics-choice {
+    position: fixed;
+    z-index: 100;
+    left: max(1rem, env(safe-area-inset-left));
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    width: min(24rem, calc(100% - 2rem));
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    padding: 1.25rem;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: 0 8px 32px rgb(0 0 0 / 14%);
+  }
+  h2 { margin: 0 0 0.5rem; font-size: 1rem; font-weight: 600; line-height: 1.4; letter-spacing: -0.02em; }
+  p { margin: 0 0 1rem; color: var(--muted); line-height: 1.6; }
+  .analytics-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  .analytics-privacy { display: inline-block; margin-top: 0.75rem; color: var(--muted); }
+  @media (max-width: 359px) {
+    #analytics-choice { padding: 1rem; }
+    .analytics-actions { grid-template-columns: 1fr; }
+  }
 </style>
